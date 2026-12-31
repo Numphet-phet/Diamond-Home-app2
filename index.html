@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สัญญาเช่าห้องพักอาศัย - Diamond Home 2</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e293b">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
+        body { background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
+        .wrapper { max-width: 1260px; margin: 0 auto; }
+        .top-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; justify-content: space-between; }
+        .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab-btn { padding: 9px 16px; border-radius: 10px; background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .tab-btn.active { background: #1e293b; color: #ffffff; border-color: #1e293b; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        .layout { display: grid; grid-template-columns: 420px 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+        .panel, .contract-paper { background: #ffffff; border-radius: 12px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); }
+        .panel { padding: 20px; }
+        .panel h2 { margin: 0 0 14px; font-size: 18px; color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        .form-group { margin-bottom: 10px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 3px; }
+        input, select { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #ffffff; }
+        .doc-panel, .sig-panel { margin-top: 10px; padding: 10px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; }
+        .doc-panel-title, .sig-panel-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+        .doc-meta { font-size: 12px; color: #475569; margin-top: 6px; word-break: break-all; }
+        .doc-check { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 500; color: #334155; cursor: pointer; }
+        .doc-check input { width: auto; margin: 0; }
+        .watermark-input { margin-top: 6px; font-size: 12.5px; padding: 6px 8px; }
+        .doc-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .attachment-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+        .attachment-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; font-size: 12.5px; }
+        .attachment-item.active { border-color: #1d4ed8; background: #eff6ff; }
+        .attachment-info { min-width: 0; flex: 1; }
+        .attachment-name { font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .attachment-sub { font-size: 11px; color: #64748b; }
+        .live-id-wrap { margin-top: 8px; border: 1.5px solid #94a3b8; border-radius: 6px; background: #e2e8f0; padding: 6px; }
+        .live-id-canvas { width: 100%; max-height: 240px; display: block; background: #ffffff; border-radius: 4px; touch-action: none; cursor: crosshair; }
+        .sig-canvas { width: 100%; height: 106px; border: 1.5px dashed #94a3b8; border-radius: 6px; background: #ffffff; touch-action: none; cursor: crosshair; display: block; }
+        .sig-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; }
+        .sig-hint { font-size: 11.5px; color: #64748b; }
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+        button { padding: 9px 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: #ffffff; }
+        .btn-save { background: #0f9d58; } .btn-img { background: #06c755; } .btn-csv { background: #475569; }
+        .btn-clear { background: #e2e8f0; color: #0f172a; } .btn-print { background: #1d4ed8; grid-column: 1 / -1; }
+        .btn-mini { padding: 4px 8px; font-size: 12px; border-radius: 6px; background: #fee2e2; color: #b91c1c; white-space: nowrap; }
+        .btn-mini-blue { background: #dbeafe; color: #1d4ed8; }
+        .status-msg { margin-top: 8px; font-size: 13px; min-height: 18px; }
+        .directory-toolbar { display: grid; grid-template-columns: 1fr 220px auto; gap: 10px; margin-bottom: 14px; align-items: end; }
+        @media (max-width: 760px) { .directory-toolbar { grid-template-columns: 1fr; } }
+        .summary-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        @media (max-width: 640px) { .summary-strip { grid-template-columns: 1fr; } }
+        .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
+        .stat-label { font-size: 12.5px; color: #64748b; } .stat-val { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+        .table-wrap { overflow-x: auto; }
+        .dir-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .dir-table th, .dir-table td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+        .dir-table th { background: #f8fafc; font-weight: 700; color: #1e293b; }
+        .dir-table th.right, .dir-table td.right { text-align: right; } .dir-table th.center, .dir-table td.center { text-align: center; }
+        .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-right: 4px; margin-bottom: 2px; }
+        .pill-ok { background: #dcfce7; color: #166534; } .pill-warn { background: #fef3c7; color: #92400e; }
+        .pill-info { background: #dbeafe; color: #1d4ed8; } .pill-empty { background: #f1f5f9; color: #64748b; }
+        .contract-paper { padding: 34px 44px 40px; color: #0f172a; line-height: 1.66; font-size: 15.2px; border-top: 6px solid #1e293b; }
+        .top-room { display: flex; justify-content: flex-end; margin-bottom: 6px; font-size: 15px; }
+        .room-line { min-width: 170px; border-bottom: 1.5px dotted #0f172a; text-align: center; padding: 0 8px; font-weight: 700; }
+        .header-row { display: grid; grid-template-columns: 185px 1fr 185px; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1.5px solid #0f172a; }
+        @media (max-width: 640px) { .header-row { grid-template-columns: 1fr; text-align: center; } .contract-paper { padding: 22px 18px; } }
+        .brand-logo-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 98px; }
+        .logo-status-note { font-size: 11px; color: #64748b; margin-top: 2px; text-align: center; }
+        .contract-title-wrap { text-align: center; } .contract-title { font-size: 25px; font-weight: 700; letter-spacing: 0.4px; color: #0f172a; } .contract-subtitle { font-size: 13.5px; color: #334155; margin-top: 2px; font-weight: 600; }
+        .dorm-address-box { margin: 0 0 14px; padding: 9px 13px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 13.8px; color: #1e293b; }
+        .date-line { text-align: center; margin: 8px 0 16px; font-size: 15.2px; }
+        .fill { display: inline-block; border-bottom: 1.5px dotted #0f172a; padding: 0 6px; min-width: 56px; text-align: center; font-weight: 600; }
+        .fill-wide { min-width: 175px; } .fill-med { min-width: 105px; }
+        .clause-list { margin: 14px 0 16px; padding-left: 22px; } .clause-list li { margin-bottom: 7px; text-align: justify; }
+        .sub-clause-list { margin: 5px 0 4px; padding-left: 22px; list-style-type: none; } .sub-clause-list li { margin-bottom: 4px; }
+        .consent-box, .id-card-box { margin: 16px 0 18px; padding: 12px 14px; border: 1.5px solid #0f172a; border-radius: 8px; background: #ffffff; }
+        .consent-box { background: #f8fafc; }
+        .consent-label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14.8px; font-weight: 600; color: #0f172a; margin: 0; }
+        .consent-label input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: #0f9d58; cursor: pointer; }
+        .consent-meta { margin-top: 6px; padding-left: 30px; font-size: 13px; color: #475569; }
+        .id-card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+        .id-card-note { font-size: 12.5px; color: #475569; font-weight: 400; }
+        .attachments-paper-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .doc-sheet-card { border: 1.5px dashed #94a3b8; border-radius: 6px; padding: 10px; background: #f8fafc; break-inside: avoid; }
+        .doc-sheet-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+        .doc-sheet-card img { max-width: 100%; max-height: 320px; object-fit: contain; border-radius: 4px; display: block; margin: 0 auto; }
+        .doc-sheet-pdf { padding: 10px 14px; border-radius: 6px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; font-size: 13.5px; font-weight: 600; text-align: center; }
+        .id-card-placeholder { font-size: 13.5px; color: #64748b; text-align: center; padding: 24px 10px; }
+        .confirm-text { text-align: center; font-weight: 600; margin: 18px 0 22px; }
+        .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 10px; text-align: center; }
+        .sign-box .sig-preview-wrap { height: 78px; border-bottom: 1.5px dotted #0f172a; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+        .sign-box .sig-preview-wrap img { max-height: 70px; max-width: 100%; object-fit: contain; display: none; }
+        .sign-box .line { margin-top: 6px; min-height: 24px; font-weight: 600; } .sign-box .sub { margin-top: 2px; font-size: 14.5px; }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .top-nav, .panel, #directoryView, #imgPreviewBox, .logo-status-note { display: none !important; }
+            #contractView { display: block !important; } .layout { display: block; }
+            .contract-paper { box-shadow: none; padding: 18px 24px; border-radius: 0; border-top: none; }
+            .consent-box, .id-card-box, .dorm-address-box, .doc-sheet-card { background: #ffffff; border-color: #0f172a; break-inside: avoid; }
+            .id-card-box.hide-on-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="top-nav">
+        <div class="nav-tabs">
+            <button type="button" class="tab-btn active" id="tabContract" onclick="switchTab('contract')">📝 สัญญาเช่า &amp; แบบฟอร์ม</button>
+            <button type="button" class="tab-btn" id="tabDirectory" onclick="switchTab('directory')">👥 รายชื่อผู้เช่าทั้งหมด (<span id="tenantCountBadge">0</span>/16)</button>
+        </div>
+        <div style="font-size:13px;color:#475569;font-weight:600;">หอพัก Diamond Home 2</div>
+    </div>
+    <div id="directoryView" class="view-section">
+        <div class="panel">
+            <h2>รายชื่อผู้เช่าหอพักทั้งหมด (Diamond Home 2 — ครบทุกห้อง)</h2>
+            <div class="summary-strip">
+                <div class="stat-box"><div class="stat-label">จำนวนผู้เช่าที่บันทึก</div><div class="stat-val" id="statTenantTotal">0 ห้อง</div></div>
+                <div class="stat-box"><div class="stat-label">ยืนยอมข้อตกลงแล้ว</div><div class="stat-val" id="statAgreedCount" style="color:#0f9d58;">0</div></div>
+                <div class="stat-box"><div class="stat-label">แนบเอกสารประกอบแล้ว</div><div class="stat-val" id="statIdCount" style="color:#1d4ed8;">0</div></div>
+            </div>
+            <div class="directory-toolbar">
+                <div class="form-group" style="margin:0;"><label>ค้นหาเลขห้อง / ชื่อผู้เช่า / เบอร์โทร</label><input type="text" id="tenantSearch" placeholder="เช่น 26, 30 หรือชื่อผู้เช่า" oninput="renderTenantDirectory()"></div>
+                <div class="form-group" style="margin:0;"><label>ตัวกรองห้องและเอกสาร</label><select id="tenantFilter" onchange="renderTenantDirectory()"><option value="all">ทั้งหมด (ครบทุกห้อง)</option><option value="occupied">มีผู้เช่าแล้ว</option><option value="vacant">ห้องว่าง</option><option value="agreed">ยืนยอมแล้ว</option><option value="has-id">มีเอกสารแนบแล้ว</option><option value="missing-id">ยังไม่มีเอกสารแนบ</option></select></div>
+                <button type="button" class="btn-csv" onclick="exportContractsCSV()">📥 ส่งออก CSV</button>
+            </div>
+            <div class="table-wrap"><table class="dir-table"><thead><tr><th>ห้อง</th><th>ชื่อผู้เช่า</th><th>โทรศัพท์</th><th>วันที่ทำสัญญา</th><th class="right">ค่าเช่า</th><th class="right">เงินประกัน</th><th class="center">เอกสาร &amp; สถานะ</th><th class="center">จัดการ</th></tr></thead><tbody id="tenantDirectoryTbody"></tbody></table></div>
+        </div>
+    </div>
+    <div id="contractView" class="view-section active">
+        <div class="layout">
+            <div class="panel">
+                <h2>กรอกข้อมูลสัญญา (Diamond Home 2)</h2>
+                <div class="form-row">
+                    <div class="form-group"><label>เลขห้อง</label><input type="text" id="roomNo" list="roomOptions" value="26" oninput="renderContract()"><datalist id="roomOptions"><option value="26"><option value="28"><option value="30"><option value="32"><option value="34"><option value="36"><option value="38"><option value="40"><option value="42"><option value="44"><option value="46"><option value="48"><option value="50"><option value="52"><option value="54"><option value="56"></datalist></div>
+                    <div class="form-group"><label>วันที่ทำสัญญา</label><input type="text" id="signDay" placeholder="เช่น 30" oninput="renderContract()"></div>
+                </div>
+                <div class="form-row"><div class="form-group"><label>เดือน</label><input type="text" id="signMonth" placeholder="เช่น ธันวาคม" oninput="renderContract()"></div><div class="form-group"><label>พ.ศ.</label><input type="text" id="signYear" placeholder="เช่น 2569" oninput="renderContract()"></div></div>
+                <div class="form-group"><label>ข้าพเจ้า (ผู้เช่า)</label><input type="text" id="tenantName" placeholder="ชื่อ-นามสกุล ผู้เช่า" oninput="renderContract()"></div>
+                <div class="form-row"><div class="form-group"><label>บ้านเลขที่</label><input type="text" id="houseNo" oninput="renderContract()"></div><div class="form-group"><label>หมู่</label><input type="text" id="moo" oninput="renderContract()"></div></div>
+                <div class="form-row"><div class="form-group"><label>ซอย</label><input type="text" id="soi" oninput="renderContract()"></div><div class="form-group"><label>ถนน</label><input type="text" id="road" oninput="renderContract()"></div></div>
+                <div class="form-row"><div class="form-group"><label>ตำบล</label><input type="text" id="subdistrict" oninput="renderContract()"></div><div class="form-group"><label>อำเภอ</label><input type="text" id="district" oninput="renderContract()"></div></div>
+                <div class="form-row"><div class="form-group"><label>จังหวัด</label><input type="text" id="province" oninput="renderContract()"></div><div class="form-group"><label>โทรศัพท์</label><input type="text" id="phone" oninput="renderContract()"></div></div>
+                <div class="form-row"><div class="form-group"><label>อาชีพ</label><input type="text" id="occupation" oninput="renderContract()"></div><div class="form-group"><label>ที่ทำงาน</label><input type="text" id="workplace" oninput="renderContract()"></div></div>
+                <div class="form-group"><label>ผู้ให้เช่าห้องพัก</label><input type="text" id="landlordName" value="น.ส. น้ำเพชร พฤกษอานัน" oninput="renderContract()"></div>
+                <div class="form-row"><div class="form-group"><label>ค่าเช่าห้อง (บาท/เดือน)</label><input type="number" id="rentFee" value="2500" oninput="renderContract()"></div><div class="form-group"><label>เงินประกัน (บาท)</label><input type="number" id="depositFee" value="2000" oninput="renderContract()"></div></div>
+                <div class="form-group"><label>ค่าน้ำประปา (บาท/หน่วย)</label><input type="number" id="waterRate" value="20" oninput="renderContract()"></div>
+                <div class="doc-panel">
+                    <div class="doc-panel-title">🪪 เอกสารแนบหลายไฟล์ &amp; เซ็นสดทีละใบ</div>
+                    <div class="form-row" style="margin-bottom:6px;"><div class="form-group" style="margin:0;"><label>ประเภทเอกสารที่เพิ่ม</label><select id="attachmentCategory"><option value="บัตรประชาชน">บัตรประชาชน</option><option value="ใบต่างด้าว">ใบต่างด้าว</option><option value="ใบอนุญาตทำงาน">ใบอนุญาตทำงาน</option><option value="เอกสารอื่นๆ">เอกสารอื่นๆ</option></select></div><div class="form-group" style="margin:0;"><label>เลือกไฟล์ (หลายไฟล์ได้)</label><input type="file" id="attachmentFileInput" accept="image/*,application/pdf" multiple onchange="handleAttachmentsUpload(event)" style="font-size:12px; padding:5px;"></div></div>
+                    <div class="attachment-list" id="attachmentListBox"></div>
+                    <div class="doc-actions"><button type="button" class="btn-mini btn-mini-blue" onclick="rotateActiveAttachment90()">🔄 หมุน 90°</button><button type="button" class="btn-mini" onclick="clearActiveAttachmentSignature()">🧹 ล้างรอยเซ็นใบนี้</button><button type="button" class="btn-mini btn-mini-blue" onclick="bakeActiveAttachment()">ฝังลายน้ำใบนี้</button><button type="button" class="btn-mini btn-mini-blue" onclick="downloadActiveAttachment()">ดาวน์โหลดใบนี้</button></div>
+                    <div class="live-id-wrap"><canvas id="idSignCanvas" class="live-id-canvas" height="190"></canvas><div class="sig-hint" style="margin-top:4px;" id="activeDocHint">เลือกเอกสารในรายการด้านบนเพื่อเซ็นสดบนรูป</div></div>
+                    <label class="doc-check"><input type="checkbox" id="printIdCardCheckbox" checked onchange="renderContractAttachments()"><span>รวมเอกสารแนบที่เลือกในหน้าพิมพ์ / เซฟรูป</span></label>
+                    <label class="doc-check"><input type="checkbox" id="watermarkCheckbox" checked onchange="bakeActiveAttachment()"><span>ฝังลายน้ำรับรองสำเนาถูกต้องลงในรูปด้วย Canvas</span></label>
+                    <input type="text" id="watermarkText" class="watermark-input" value="รับรองสำเนาถูกต้อง ใช้สำหรับทำสัญญาเช่า Diamond Home 2 เท่านั้น" oninput="bakeActiveAttachment()" placeholder="ข้อความลายน้ำ">
+                    <div class="doc-meta" id="idCardMeta">ยังไม่ได้แนบเอกสาร</div>
+                </div>
+                <div class="sig-panel"><div class="sig-panel-title">✍️ ลายเซ็นกำกับ: ผู้เช่า</div><canvas id="tenantSigCanvas" class="sig-canvas"></canvas><div class="sig-actions"><span class="sig-hint">เซ็นด้วยปากกา/นิ้ว หรือเมาส์</span><button type="button" class="btn-mini" onclick="clearSignature('tenant')">ล้างลายเซ็น</button></div></div>
+                <div class="sig-panel"><div class="sig-panel-title">✍️ ลายเซ็นกำกับ: ผู้ให้เช่า</div><canvas id="landlordSigCanvas" class="sig-canvas"></canvas><div class="sig-actions"><span class="sig-hint">เซ็นด้วยปากกา/นิ้ว หรือเมาส์</span><button type="button" class="btn-mini" onclick="clearSignature('landlord')">ล้างลายเซ็น</button></div></div>
+                <div class="btn-grid">
+                    <button type="button" class="btn-save" onclick="saveContract()">💾 บันทึกสัญญา</button>
+                    <button type="button" class="btn-img" onclick="exportContractImage()">🖼️ เซฟรูปสัญญา</button>
+                    <button type="button" class="btn-csv" onclick="exportContractsCSV()">📥 ส่งออก CSV</button>
+                    <button type="button" class="btn-clear" onclick="clearForm()">ล้างข้อมูล</button>
+                    <button type="button" class="btn-print" onclick="printContract()">🖨️ พิมพ์ / บันทึก PDF</button>
+                </div>
+                <div id="statusMsg" class="status-msg"></div>
+            </div>
+            <div class="contract-paper" id="contractPaper">
+                <div class="top-room">ห้อง <span class="room-line" id="outRoomNo"></span></div>
+                <div class="header-row">
+                    <div class="brand-logo-wrap" id="brandLogoWrap">
+                        <img id="customLogoImg" alt="โลโก้ Diamond Home 2" style="display:none; max-width:176px; max-height:96px; object-fit:contain;">
+                        <svg id="defaultLogoSvg" viewBox="0 0 244 128" width="176" height="94" aria-label="Diamond Home 2" style="display:block;">
+                            <defs><linearGradient id="dhCrownGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient><linearGradient id="dhLeftGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient><linearGradient id="dhRightGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#172554"/></linearGradient><linearGradient id="dhGoldGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ea580c"/></linearGradient><path id="dhArcPath" d="M 10,104 Q 122,138 234,104" /></defs>
+                            <g stroke="#d97706" stroke-width="1.8" stroke-linecap="round" opacity="0.85"><line x1="122" y1="4" x2="122" y2="21"/><line x1="104" y1="11" x2="109" y2="24"/><line x1="140" y1="11" x2="135" y2="24"/><line x1="82" y1="19" x2="91" y2="31"/><line x1="162" y1="19" x2="153" y2="31"/><line x1="62" y1="36" x2="74" y2="44"/><line x1="182" y1="36" x2="170" y2="44"/><line x1="56" y1="57" x2="69" y2="59"/><line x1="188" y1="57" x2="175" y2="59"/></g>
+                            <path d="M155,14 L157,19 L162,20.5 L157,22 L155,27 L153,22 L148,20.5 L153,19 Z" fill="#f59e0b" opacity="0.88"/><path d="M76,26 L77.5,30 L81.5,31 L77.5,32 L76,36 L74.5,32 L70.5,31 L74.5,30 Z" fill="#f59e0b" opacity="0.78"/>
+                            <g stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"><polygon points="87,28 157,28 177,49 122,101 67,49" fill="url(#dhLeftGrad)"/><polygon points="87,28 157,28 140,49 104,49" fill="url(#dhCrownGrad)"/><polygon points="122,49 177,49 122,101" fill="url(#dhRightGrad)"/><polygon points="67,49 104,49 122,101" fill="#38bdf8" opacity="0.65"/><line x1="104" y1="49" x2="122" y2="101" stroke="#e0f2fe" stroke-width="1.2"/><line x1="140" y1="49" x2="122" y2="101" stroke="#93c5fd" stroke-width="1.2"/></g>
+                            <path d="M104,37 L106.5,44 L113,46 L106.5,48 L104,55 L101.5,48 L95,46 L101.5,44 Z" fill="#ffffff" opacity="0.95"/><path d="M144,46 L146,51 L151,52.5 L146,54 L144,59 L142,54 L137,52.5 L142,51 Z" fill="#ffffff" opacity="0.9"/>
+                            <text font-size="23.5" font-weight="800" fill="url(#dhGoldGrad)" stroke="#7c2d12" stroke-width="1.4" paint-order="stroke" letter-spacing="0.4"><textPath href="#dhArcPath" startOffset="50%" text-anchor="middle">Diamond Home 2</textPath></text>
+                        </svg>
+                        <div id="logoStatusNote" class="logo-status-note"></div>
+                    </div>
+                    <div class="contract-title-wrap"><div class="contract-title">สัญญาเช่าห้องพักอาศัย</div><div class="contract-subtitle">หอพัก Diamond Home 2</div></div>
+                    <div></div>
+                </div>
+                <div class="dorm-address-box"><strong>ที่ตั้งหอพัก Diamond Home 2:</strong> บ้านเลขที่ <span id="outDormHouseNo">ตามเลขที่ห้อง</span> ถนนประชาหรรษา ซอย 3 ต.ในเมือง อ.เมืองกำแพงเพชร จ.กำแพงเพชร 62000</div>
+                <div class="date-line">วันที่ <span class="fill fill-med" id="outDay"></span> เดือน <span class="fill fill-med" id="outMonth"></span> พ.ศ. <span class="fill fill-med" id="outYear"></span></div>
+                <div>ข้าพเจ้า (ผู้เช่า) <span class="fill fill-wide" id="outTenantName"></span> อยู่บ้านเลขที่ <span class="fill" id="outHouseNo"></span> หมู่ <span class="fill" id="outMoo"></span> ซอย <span class="fill" id="outSoi"></span></div>
+                <div style="margin-top:6px;">ถนน <span class="fill fill-med" id="outRoad"></span> ตำบล <span class="fill fill-med" id="outSubdistrict"></span> อำเภอ <span class="fill fill-med" id="outDistrict"></span> จังหวัด <span class="fill fill-med" id="outProvince"></span></div>
+                <div style="margin-top:6px;">โทรศัพท์ <span class="fill fill-med" id="outPhone"></span> อาชีพ <span class="fill fill-med" id="outOccupation"></span> ที่ทำงาน <span class="fill fill-wide" id="outWorkplace"></span></div>
+                <div style="margin-top:6px;">ได้ทำหนังสือสัญญาฉบับนี้ เพื่อการเช่าห้องพักอาศัยกับ <strong>ผู้ให้เช่าห้องพัก <span id="outLandlord">น.ส. น้ำเพชร พฤกษอานัน</span></strong> โดยทั้งสองฝ่ายตกลงทำสัญญา มีข้อความดังต่อไปนี้</div>
+                <ol class="clause-list">
+                    <li>ค่าเช่าห้องเดือนละ <strong id="outRentFee">2,500</strong> บาท ชำระไม่เกินวันที่ 5 ของทุกเดือน ถ้าเกินกำหนด ผู้เช่าต้องชำระค่าปรับเป็นเงิน 50 บาทต่อวัน (ตามจำนวนวันที่เกินกำหนด)</li>
+                    <li>เงินประกันของเสียหาย จำนวน <strong id="outDepositFee">2,000</strong> บาท</li>
+                    <li>เข้าพักอาศัยไม่เกิน 2 คน ห้ามนำบุคคลภายนอกเข้ามาวุ่นวายรบกวนผู้อื่น</li>
+                    <li>ห้ามเล่นการพนัน ห้ามดื่มสุรา ห้ามเสพยาเสพติดทุกประเภท ห้ามส่งเสียงดัง</li>
+                    <li>ห้ามนำสัตว์เลี้ยงทุกชนิด มาเลี้ยงในห้องพักโดยเด็ดขาด</li>
+                    <li>การหุงต้มอาหาร จุดธูปเทียนภายในห้องพัก ถ้าเกิดความเสียหายใดๆ ผู้เช่าต้องรับผิดชอบในทุกกรณี</li>
+                    <li>ห้ามเจาะ ตอกตะปู ดัดแปลง ต่อเติม รื้อถอน ส่วนใดส่วนหนึ่งของห้องพัก โดยเด็ดขาด</li>
+                    <li>ผู้เช่าจะต้องพักอาศัยอยู่ไม่น้อยกว่า 6 เดือน หลังจากวันทำสัญญา มิฉะนั้นผู้ให้เช่าจะสามารถยึดเงินค่าประกันทั้งหมด</li>
+                    <li>ผู้เช่าตกลงเป็นผู้รับผิดชอบค่าใช้จ่ายต่างๆ โดยที่ผู้ให้เช่าจะเป็นผู้จ่ายให้ก่อน และเก็บกับผู้เช่าพร้อมค่าเช่า <ul class="sub-clause-list"><li>9.1 ค่ากระแสไฟฟ้า: จัดเก็บตามมิเตอร์ของการไฟฟ้า (ออกบิลทุกวันที่ 19 ของทุกเดือน)</li><li>9.2 ค่าน้ำประปา: จัดเก็บในอัตราหน่วยละ <strong id="outWaterRate">20</strong> บาท (บิลออกทุกวันที่ 1 ของทุกเดือน)</li><li>9.3 ค่าบริการอินเทอร์เน็ต / เคเบิลทีวี: ผู้ให้เช่าเป็นผู้จัดหาและรับผิดชอบค่าใช้จ่ายเอง</li><li>9.4 ถ้าผู้เช่าทำให้ท่อน้ำใดๆ ทั้งภายในห้องและนอกห้องตัน ผู้เช่าต้องเสียค่าช่างมาทำความสะอาดท่อเอง</li></ul></li>
+                    <li>ขั้นตอนการเลิกเช่า (ย้ายออก) <ul class="sub-clause-list"><li>10.1 หากผู้เช่าต้องการยกเลิกการเช่า (ย้ายออก) ต้องแจ้งให้ทราบล่วงหน้าอย่างน้อย 30 วัน มิฉะนั้นจะถูกหักเงินค่าประกัน จำนวน <span id="outDepositFee2">2,000</span> บาท ทั้งหมด</li><li>10.2 หากผู้เช่าผิดนัดไม่ชำระค่าเช่าติดต่อกันเกินกว่า 30 วัน หรือทำผิดกฎระเบียบข้อใดข้อหนึ่งในสัญญานี้ ผู้ให้เช่ามีสิทธิ์บอกเลิกสัญญาเช่าได้ทันที และมีสิทธิ์ตัดน้ำ ตัดกระแสไฟฟ้า หรือเข้ายึดครอบครองพื้นที่เช่ากลับคืนได้ตามกฎหมาย</li><li>10.3 ผู้เช่าต้องชำระเงินค่าทำความสะอาดห้องเป็นเงิน 400 บาท และค่าไฟฟ้า ค่าน้ำประปา ของเดือนสุดท้ายที่เช่า</li></ul></li>
+                    <li>ผู้เช่าได้มอบสำเนาบัตรประจำตัว ใบต่างด้าว ใบอนุญาตทำงาน หรือเอกสารแสดงตัวตามกฎหมายที่ไม่หมดอายุ ให้ไว้กับผู้ให้เช่า</li>
+                </ol>
+                <div class="consent-box"><label class="consent-label" for="agreeCheckbox"><input type="checkbox" id="agreeCheckbox" onchange="onAgreeChange()"><span>ข้าพเจ้ายินยอมรับข้อตกลงและได้อ่านข้อความในสัญญาฉบับนี้ครบถ้วนเรียบร้อยแล้วทั้งหมด เพื่อให้มีผลผูกพันตามกฎหมาย</span></label><div class="consent-meta" id="consentMeta">สถานะ: ยังไม่ได้ติ๊กยินยอม</div></div>
+                <div class="id-card-box" id="idCardBox"><div class="id-card-header"><span>เอกสารแนบประกอบสัญญา (บัตรประชาชน / ใบต่างด้าว / ใบอนุญาตทำงาน)</span><span class="id-card-note">รองรับรอยเซ็นสดทีละใบและลายน้ำรับรองสำเนาถูกต้อง</span></div><div class="attachments-paper-grid" id="outAttachmentsGrid"></div></div>
+                <div class="confirm-text">คู่สัญญาทั้งสองฝ่ายได้อ่านและทำความเข้าใจดีแล้ว จึงลงลายมือชื่อไว้เป็นหลักฐาน</div>
+                <div class="sign-grid">
+                    <div class="sign-box"><div class="sig-preview-wrap"><img id="outTenantSigImg" alt="ลายเซ็นผู้เช่า"></div><div class="line" id="outSignTenant"></div><div class="sub">ผู้เช่า</div></div>
+                    <div class="sign-box"><div class="sig-preview-wrap"><img id="outLandlordSigImg" alt="ลายเซ็นผู้ให้เช่า"></div><div class="line" id="outSignLandlord"></div><div class="sub">ผู้ให้เช่า</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const STORAGE_KEY = 'diamond_home2_contracts_v1';
+    const ALL_ROOMS = ['26','28','30','32','34','36','38','40','42','44','46','48','50','52','54','56'];
+    const EMBEDDED_LOGO_DATA_URL = '';
+    const DEFAULT_WATERMARK_TEXT = 'รับรองสำเนาถูกต้อง ใช้สำหรับทำสัญญาเช่า Diamond Home 2 เท่านั้น';
+    let consentTimestamp = '', attachments = [], activeDocIndex = -1, idDrawing = false, currentStroke = null;
+    const imgCacheMap = new Map();
+    const sigState = { tenant: { hasStroke: false }, landlord: { hasStroke: false } };
+
+    const escapeHtml = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const formatNum = (n) => Number(n || 0).toLocaleString('th-TH');
+
+    function switchTab(tab) {
+        const isDir = tab === 'directory';
+        document.getElementById('directoryView').classList.toggle('active', isDir);
+        document.getElementById('contractView').classList.toggle('active', !isDir);
+        document.getElementById('tabDirectory').classList.toggle('active', isDir);
+        document.getElementById('tabContract').classList.toggle('active', !isDir);
+        if (isDir) renderTenantDirectory();
+    }
+
+    function startNewContractForRoom(roomNo) {
+        clearForm(); document.getElementById('roomNo').value = roomNo;
+        switchTab('contract'); renderContract(); document.getElementById('tenantName').focus();
+    }
+
+    function applyEmbeddedLogo() {
+        const img = document.getElementById('customLogoImg'), svg = document.getElementById('defaultLogoSvg'), note = document.getElementById('logoStatusNote');
+        if (EMBEDDED_LOGO_DATA_URL && EMBEDDED_LOGO_DATA_URL.startsWith('data:image/')) {
+            img.src = EMBEDDED_LOGO_DATA_URL; img.style.display = 'block'; svg.style.display = 'none';
+        } else { img.removeAttribute('src'); img.style.display = 'none'; svg.style.display = 'block'; }
+        if (note) note.innerText = '';
+    }
+
+    function compressImageDataUrl(dataUrl, callback) {
+        const img = new Image();
+        img.onload = () => {
+            const maxW = 1100, scale = img.width > maxW ? maxW / img.width : 1;
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            callback(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = dataUrl;
+    }
+
+    function handleAttachmentsUpload(event) {
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+        const category = document.getElementById('attachmentCategory').value || 'เอกสารอื่นๆ';
+        files.forEach(file => {
+            if (file.size > 6 * 1024 * 1024) { alert(`ไฟล์ ${file.name} ใหญ่เกิน 6 MB ข้ามไฟล์นี้`); return; }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const isPdf = (file.type === 'application/pdf') || file.name.toLowerCase().endsWith('.pdf');
+                const pushDoc = (origUrl) => {
+                    const doc = { id: 'doc_'+Date.now()+'_'+Math.random().toString(36).slice(2,7), category, name: file.name, type: isPdf ? 'application/pdf' : 'image/jpeg', originalDataUrl: origUrl, bakedDataUrl: origUrl, rotation: 0, strokes: [], watermarked: false, includeInPrint: true };
+                    attachments.push(doc); activeDocIndex = attachments.length - 1;
+                    renderAttachmentList();
+                    if (!isPdf) loadDocImageAndBake(doc); else { renderLiveIdCanvas(); renderContractAttachments(); }
+                };
+                if (isPdf) pushDoc(reader.result); else compressImageDataUrl(reader.result, pushDoc);
+            };
+            reader.readAsDataURL(file);
+        });
+        event.target.value = '';
+    }
+
+    const getActiveDoc = () => (activeDocIndex < 0 || activeDocIndex >= attachments.length) ? null : attachments[activeDocIndex];
+
+    function loadDocImageAndBake(doc) {
+        if (!doc || doc.type === 'application/pdf' || !doc.originalDataUrl) return;
+        const img = new Image(); img.onload = () => { imgCacheMap.set(doc.id, img); bakeDoc(doc); }; img.src = doc.originalDataUrl;
+    }
+
+    function getRotatedDimensions(img, rot) {
+        const maxW = 1100, rawW = rot % 180 === 90 ? img.height : img.width, rawH = rot % 180 === 90 ? img.width : img.height, scale = rawW > maxW ? maxW / rawW : 1;
+        return { w: Math.max(1, Math.round(rawW * scale)), h: Math.max(1, Math.round(rawH * scale)) };
+    }
+
+    function drawImageWithRotation(ctx, img, w, h, rot) {
+        ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate((rot * Math.PI) / 180);
+        if (rot % 180 === 90) ctx.drawImage(img, -h / 2, -w / 2, h, w); else ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ctx.restore();
+    }
+
+    function drawStrokesOnCanvas(ctx, strokes, w, h) {
+        ctx.save(); ctx.strokeStyle = '#0f172a'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2.5, Math.round(Math.min(w, h) * 0.008));
+        strokes.forEach(s => { if (!s.length) return; ctx.beginPath(); ctx.moveTo(s[0].x*w, s[0].y*h); for (let i=1; i<s.length; i++) ctx.lineTo(s[i].x*w, s[i].y*h); ctx.stroke(); });
+        ctx.restore();
+    }
+
+    function drawWatermarkOnCanvas(ctx, w, h, text) {
+        const fs = Math.max(18, Math.round(Math.min(w, h) * 0.042));
+        ctx.save(); ctx.translate(w/2, h/2); ctx.rotate(-18*Math.PI/180);
+        ctx.font = `700 ${Math.round(fs*0.72)}px Sarabun, sans-serif`; ctx.fillStyle = 'rgba(185,28,28,0.14)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const sx = Math.max(260, Math.round(w*0.45)), sy = Math.max(130, Math.round(h*0.34));
+        for (let y=-h; y<=h; y+=sy) for (let x=-w; x<=w; x+=sx) ctx.fillText(text, x, y);
+        ctx.font = `700 ${fs}px Sarabun, sans-serif`;
+        const m = ctx.measureText(text), px = Math.round(fs*0.9), py = Math.round(fs*0.45), bw = Math.min(w*0.9, m.width+px*2), bh = fs+py*2;
+        ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.strokeStyle = 'rgba(185,28,28,0.52)'; ctx.lineWidth = Math.max(2, Math.round(fs*0.11));
+        ctx.fillRect(-bw/2, -bh/2, bw, bh); ctx.strokeRect(-bw/2, -bh/2, bw, bh);
+        ctx.fillStyle = 'rgba(185,28,28,0.55)'; ctx.fillText(text, 0, 1); ctx.restore();
+    }
+
+    function bakeDoc(doc) {
+        if (!doc || doc.type === 'application/pdf') { renderLiveIdCanvas(); renderContractAttachments(); return; }
+        const img = imgCacheMap.get(doc.id); if (!img) { loadDocImageAndBake(doc); return; }
+        const enabled = document.getElementById('watermarkCheckbox').checked, text = (document.getElementById('watermarkText').value || '').trim() || DEFAULT_WATERMARK_TEXT;
+        const { w, h } = getRotatedDimensions(img, doc.rotation || 0), canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h; const ctx = canvas.getContext('2d');
+        drawImageWithRotation(ctx, img, w, h, doc.rotation || 0); drawStrokesOnCanvas(ctx, doc.strokes || [], w, h);
+        if (enabled) drawWatermarkOnCanvas(ctx, w, h, text);
+        doc.bakedDataUrl = canvas.toDataURL('image/jpeg', 0.82); doc.watermarked = enabled;
+        renderLiveIdCanvas(); renderContractAttachments();
+    }
+
+    function bakeActiveAttachment() { const doc = getActiveDoc(); if (!doc) { renderLiveIdCanvas(); renderContractAttachments(); } else bakeDoc(doc); }
+    function rotateActiveAttachment90() { const doc = getActiveDoc(); if (!doc || doc.type === 'application/pdf') return; doc.rotation = ((doc.rotation || 0) + 90) % 360; bakeDoc(doc); }
+    function clearActiveAttachmentSignature() { const doc = getActiveDoc(); if (!doc) return; doc.strokes = []; bakeDoc(doc); renderAttachmentList(); }
+    function downloadActiveAttachment() {
+        const doc = getActiveDoc(), url = doc?.bakedDataUrl || doc?.originalDataUrl;
+        if (!url) { alert('กรุณาเลือกเอกสารแนบก่อนดาวน์โหลด'); return; }
+        const roomNo = (document.getElementById('roomNo').value || 'room').trim().replace(/[\\/:*?"<>|]/g, '-');
+        const a = document.createElement('a'); a.href = url; a.download = `${doc.category || 'doc'}-dh2-${roomNo}.jpg`; document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    function renderLiveIdCanvas() {
+        const canvas = document.getElementById('idSignCanvas'), hint = document.getElementById('activeDocHint'), doc = getActiveDoc(), ctx = canvas.getContext('2d');
+        if (!doc || doc.type === 'application/pdf') {
+            canvas.width = 400; canvas.height = 140; ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 400, 140);
+            ctx.fillStyle = '#64748b'; ctx.font = '14px Sarabun, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(doc ? 'ไฟล์ PDF ไม่รองรับการเซ็นสดบนรูป' : 'แนบไฟล์รูปเพื่อเซ็นสดทีละใบ', 200, 70);
+            hint.innerText = doc ? `กำลังเลือก: ${doc.category} (${doc.name})` : 'เลือกเอกสารในรายการด้านบนเพื่อเซ็นสดบนรูป'; return;
+        }
+        const img = imgCacheMap.get(doc.id); if (!img) { loadDocImageAndBake(doc); return; }
+        const { w, h } = getRotatedDimensions(img, doc.rotation || 0); canvas.width = w; canvas.height = h;
+        drawImageWithRotation(ctx, img, w, h, doc.rotation || 0); drawStrokesOnCanvas(ctx, doc.strokes || [], w, h);
+        if (document.getElementById('watermarkCheckbox').checked) drawWatermarkOnCanvas(ctx, w, h, (document.getElementById('watermarkText').value || '').trim() || DEFAULT_WATERMARK_TEXT);
+        hint.innerText = `กำลังเซ็นสดบน: ${doc.category} — ${doc.name} (ขีดแล้ว ${doc.strokes?.length || 0} ครั้ง)`;
+    }
+
+    function setupIdSignCanvas() {
+        const canvas = document.getElementById('idSignCanvas');
+        const normPos = (e) => {
+            const rect = canvas.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: Math.min(1, Math.max(0, (cx - rect.left) / (rect.width || 1))), y: Math.min(1, Math.max(0, (cy - rect.top) / (rect.height || 1))) };
+        };
+        const start = (e) => { const doc = getActiveDoc(); if (!doc || doc.type === 'application/pdf') return; e.preventDefault(); idDrawing = true; currentStroke = [normPos(e)]; doc.strokes = doc.strokes || []; doc.strokes.push(currentStroke); renderLiveIdCanvas(); };
+        const move = (e) => { if (!idDrawing || !currentStroke) return; e.preventDefault(); currentStroke.push(normPos(e)); renderLiveIdCanvas(); };
+        const end = () => { if (!idDrawing) return; idDrawing = false; currentStroke = null; bakeActiveAttachment(); renderAttachmentList(); };
+        canvas.addEventListener('pointerdown', start); canvas.addEventListener('pointermove', move); window.addEventListener('pointerup', end);
+        canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+    }
+
+    function renderAttachmentList() {
+        const box = document.getElementById('attachmentListBox'), meta = document.getElementById('idCardMeta');
+        if (!attachments.length) { box.innerHTML = '<div style="font-size:12px;color:#64748b;">ยังไม่มีไฟล์แนบในสัญญานี้</div>'; meta.innerText = 'ยังไม่ได้แนบเอกสาร'; return; }
+        box.innerHTML = attachments.map((doc, i) => `<div class="attachment-item ${i === activeDocIndex ? 'active' : ''}" data-doc-idx="${i}"><input type="checkbox" class="doc-print-cb" data-doc-idx="${i}" ${doc.includeInPrint !== false ? 'checked' : ''} title="รวมในหน้าพิมพ์"><div class="attachment-info"><div class="attachment-name">${escapeHtml(doc.category || 'เอกสาร')} — ${escapeHtml(doc.name || 'ไฟล์')}</div><div class="attachment-sub">${doc.strokes?.length ? 'เซ็นแล้ว ' + doc.strokes.length + ' ขีด' : 'ยังไม่เซ็น'} • หมุน ${doc.rotation || 0}°</div></div><button type="button" class="btn-mini" data-del-doc="${i}">ลบ</button></div>`).join('');
+        meta.innerText = `แนบทั้งหมด ${attachments.length} ไฟล์ (รวมพิมพ์ ${attachments.filter(d => d.includeInPrint !== false).length} ไฟล์)`;
+    }
+
+    function bindAttachmentListEvents() {
+        const box = document.getElementById('attachmentListBox');
+        box.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('button[data-del-doc]');
+            if (delBtn) { const idx = Number(delBtn.dataset.delDoc), removed = attachments[idx]; if (removed) imgCacheMap.delete(removed.id); attachments.splice(idx, 1); if (activeDocIndex >= attachments.length) activeDocIndex = attachments.length - 1; renderAttachmentList(); renderLiveIdCanvas(); renderContractAttachments(); return; }
+            const item = e.target.closest('.attachment-item[data-doc-idx]');
+            if (item && !e.target.matches('input[type="checkbox"]')) { activeDocIndex = Number(item.dataset.docIdx); renderAttachmentList(); renderLiveIdCanvas(); }
+        });
+        box.addEventListener('change', (e) => { const cb = e.target.closest('input.doc-print-cb[data-doc-idx]'); if (!cb) return; const idx = Number(cb.dataset.docIdx); if (attachments[idx]) { attachments[idx].includeInPrint = cb.checked; renderAttachmentList(); renderContractAttachments(); } });
+    }
+
+    function renderContractAttachments() {
+        const box = document.getElementById('idCardBox'), grid = document.getElementById('outAttachmentsGrid'), allowPrint = document.getElementById('printIdCardCheckbox').checked;
+        box.classList.toggle('hide-on-print', !allowPrint);
+        const visibleDocs = attachments.filter(d => d.includeInPrint !== false);
+        if (!visibleDocs.length) { grid.innerHTML = '<div class="id-card-placeholder">ยังไม่ได้แนบเอกสารประกอบสัญญา (หรือปิดการแสดงผลทุกใบ)</div>'; return; }
+        grid.innerHTML = visibleDocs.map(doc => {
+            const src = doc.bakedDataUrl || doc.originalDataUrl || '';
+            const body = (doc.type === 'application/pdf' || src.startsWith('data:application/pdf')) ? `<div class="doc-sheet-pdf">📄 ไฟล์ PDF: ${escapeHtml(doc.name || 'document.pdf')}</div>` : `<img src="${escapeHtml(src)}" alt="${escapeHtml(doc.category || 'เอกสารแนบ')}">`;
+            return `<div class="doc-sheet-card"><div class="doc-sheet-title"><span>${escapeHtml(doc.category || 'เอกสารแนบ')} (${escapeHtml(doc.name || '')})</span><span>${doc.watermarked ? 'มีลายน้ำรับรองสำเนา' : ''}</span></div>${body}</div>`;
+        }).join('');
+    }
+
+    function setupSignatureCanvas(canvasId, key) {
+        const canvas = document.getElementById(canvasId), ctx = canvas.getContext('2d'); let drawing = false;
+        function resizeCanvas() {
+            const ratio = Math.max(window.devicePixelRatio || 1, 1), rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+            const prevData = sigState[key].hasStroke ? canvas.toDataURL('image/png') : null;
+            canvas.width = Math.max(1, Math.floor(rect.width * ratio)); canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f172a';
+            if (prevData) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height); img.src = prevData; }
+        }
+        const getPos = (e) => { const rect = canvas.getBoundingClientRect(); return { x: (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - rect.top }; };
+        const start = (e) => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); sigState[key].hasStroke = true; };
+        const move = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); syncSignaturePreview(key); };
+        const end = () => { if (!drawing) return; drawing = false; ctx.closePath(); syncSignaturePreview(key); };
+        canvas.addEventListener('pointerdown', start); canvas.addEventListener('pointermove', move); window.addEventListener('pointerup', end);
+        canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+    }
+
+    function syncSignaturePreview(key) {
+        const canvas = document.getElementById(key === 'tenant' ? 'tenantSigCanvas' : 'landlordSigCanvas'), img = document.getElementById(key === 'tenant' ? 'outTenantSigImg' : 'outLandlordSigImg');
+        if (!sigState[key].hasStroke) { img.removeAttribute('src'); img.style.display = 'none'; return; }
+        img.src = canvas.toDataURL('image/png'); img.style.display = 'block';
+    }
+
+    function clearSignature(key) { const canvas = document.getElementById(key === 'tenant' ? 'tenantSigCanvas' : 'landlordSigCanvas'); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); sigState[key].hasStroke = false; syncSignaturePreview(key); }
+
+    function loadSignatureFromDataUrl(key, dataUrl) {
+        const canvas = document.getElementById(key === 'tenant' ? 'tenantSigCanvas' : 'landlordSigCanvas'), ctx = canvas.getContext('2d'), rect = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!dataUrl) { sigState[key].hasStroke = false; syncSignaturePreview(key); return; }
+        const img = new Image(); img.onload = () => { ctx.drawImage(img, 0, 0, rect.width || 300, rect.height || 106); sigState[key].hasStroke = true; syncSignaturePreview(key); }; img.src = dataUrl;
+    }
+
+    function onAgreeChange() { consentTimestamp = document.getElementById('agreeCheckbox').checked ? (consentTimestamp || new Date().toLocaleString('th-TH')) : ''; renderConsentMeta(); }
+
+    function renderConsentMeta() {
+        const checked = document.getElementById('agreeCheckbox').checked, meta = document.getElementById('consentMeta');
+        meta.innerText = checked ? `ยืนยันแล้ว: ยินยอมรับข้อตกลงและอ่านครบถ้วนตามกฎหมาย (${consentTimestamp})` : 'สถานะ: ยังไม่ได้ติ๊กยินยอม'; meta.style.color = checked ? '#0f9d58' : '#475569';
+    }
+
+    function getFormData() {
+        const agreed = document.getElementById('agreeCheckbox').checked;
+        return {
+            roomNo: document.getElementById('roomNo').value.trim(), signDay: document.getElementById('signDay').value.trim(), signMonth: document.getElementById('signMonth').value.trim(), signYear: document.getElementById('signYear').value.trim(),
+            tenantName: document.getElementById('tenantName').value.trim(), houseNo: document.getElementById('houseNo').value.trim(), moo: document.getElementById('moo').value.trim(), soi: document.getElementById('soi').value.trim(),
+            road: document.getElementById('road').value.trim(), subdistrict: document.getElementById('subdistrict').value.trim(), district: document.getElementById('district').value.trim(), province: document.getElementById('province').value.trim(),
+            phone: document.getElementById('phone').value.trim(), occupation: document.getElementById('occupation').value.trim(), workplace: document.getElementById('workplace').value.trim(),
+            landlordName: document.getElementById('landlordName').value.trim() || 'น.ส. น้ำเพชร พฤกษอานัน',
+            rentFee: Number(document.getElementById('rentFee').value || 2500), depositFee: Number(document.getElementById('depositFee').value || 2000), waterRate: Number(document.getElementById('waterRate').value || 20),
+            agreed, consentTimestamp: agreed ? (consentTimestamp || new Date().toLocaleString('th-TH')) : '',
+            printIdCard: document.getElementById('printIdCardCheckbox').checked, watermarkEnabled: document.getElementById('watermarkCheckbox').checked,
+            watermarkText: (document.getElementById('watermarkText').value || '').trim() || DEFAULT_WATERMARK_TEXT,
+            attachments: attachments.map(d => ({ ...d })),
+            tenantSigData: sigState.tenant.hasStroke ? document.getElementById('tenantSigCanvas').toDataURL('image/png') : '',
+            landlordSigData: sigState.landlord.hasStroke ? document.getElementById('landlordSigCanvas').toDataURL('image/png') : '',
+            updatedAt: new Date().toISOString()
+        };
+    }
+
+    function renderContract() {
+        const d = getFormData();
+        ['roomNo','day','month','year','tenantName','houseNo','moo','soi','road','subdistrict','district','province','phone','occupation','workplace'].forEach(k => {
+            const map = { roomNo:'outRoomNo', day:'outDay', month:'outMonth', year:'outYear', tenantName:'outTenantName', houseNo:'outHouseNo', moo:'outMoo', soi:'outSoi', road:'outRoad', subdistrict:'outSubdistrict', district:'outDistrict', province:'outProvince', phone:'outPhone', occupation:'outOccupation', workplace:'outWorkplace' };
+            const srcKey = k === 'day' ? 'signDay' : k === 'month' ? 'signMonth' : k === 'year' ? 'signYear' : k;
+            document.getElementById(map[k]).innerText = d[srcKey];
+        });
+        document.getElementById('outDormHouseNo').innerText = d.roomNo ? `ห้อง ${d.roomNo}` : 'ตามเลขที่ห้อง';
+        document.getElementById('outLandlord').innerText = d.landlordName;
+        document.getElementById('outRentFee').innerText = formatNum(d.rentFee);
+        document.getElementById('outDepositFee').innerText = formatNum(d.depositFee); document.getElementById('outDepositFee2').innerText = formatNum(d.depositFee);
+        document.getElementById('outWaterRate').innerText = formatNum(d.waterRate);
+        document.getElementById('outSignTenant').innerText = d.tenantName ? `(${d.tenantName})` : '';
+        document.getElementById('outSignLandlord').innerText = `(${d.landlordName})`;
+        renderConsentMeta(); renderContractAttachments();
+    }
+
+    function printContract() { if (!document.getElementById('agreeCheckbox').checked) { alert('กรุณาติ๊กยอมรับข้อตกลงและยืนยันว่าได้อ่านครบถ้วนตามกฎหมายก่อนพิมพ์สัญญา'); return; } window.print(); }
+    const getSavedContracts = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } };
+
+    function normalizeContractAttachments(item) {
+        if (Array.isArray(item.attachments)) return item.attachments.map(d => ({ ...d, includeInPrint: d.includeInPrint !== false }));
+        if (item.idCardData || item.idCardOriginalData) {
+            const orig = item.idCardOriginalData || item.idCardData;
+            return [{ id: 'legacy_'+(item.roomNo||'doc'), category: 'บัตรประชาชน', name: item.idCardName||'สำเนาบัตรประชาชน', type: item.idCardType||'image/jpeg', originalDataUrl: orig, bakedDataUrl: item.idCardData||orig, rotation: Number(item.idCardRotation||0), strokes: Array.isArray(item.idCardStrokes)?item.idCardStrokes:[], watermarked: Boolean(item.idCardWatermarked), includeInPrint: item.printIdCard !== false }];
+        }
+        return [];
+    }
+
+    function getAllRoomsDisplayList(savedList) {
+        const mapByRoom = new Map(), extra = [];
+        savedList.forEach((item, index) => {
+            const key = String(item.roomNo || '').trim();
+            if (key && ALL_ROOMS.includes(key) && !mapByRoom.has(key)) mapByRoom.set(key, { item, index });
+            else extra.push({ roomNo: key || '-', item, index });
+        });
+        return ALL_ROOMS.map(roomNo => mapByRoom.get(roomNo) ? { roomNo, ...mapByRoom.get(roomNo) } : { roomNo, item: null, index: -1 }).concat(extra);
+    }
+
+    function saveContract() {
+        const d = getFormData(); if (!d.roomNo && !d.tenantName) { alert('กรุณากรอกเลขห้องหรือชื่อผู้เช่าก่อนบันทึก'); return; }
+        const list = getSavedContracts(), idx = list.findIndex(item => item.roomNo === d.roomNo && item.tenantName === d.tenantName);
+        if (idx >= 0) list[idx] = d; else list.unshift(d);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+        catch { const slim = { ...d, attachments: [] }; if (idx >= 0) list[idx] = slim; else list[0] = slim; localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); alert('บันทึกสัญญาแล้ว แต่ไฟล์แนบหลายใบใหญ่เกินพื้นที่เก็บในเครื่อง จึงบันทึกเฉพาะข้อมูลสัญญา'); }
+        renderTenantDirectory();
+        const msg = document.getElementById('statusMsg'); msg.style.color = '#0f9d58'; msg.innerText = `บันทึกสัญญาและเอกสารแนบ ${d.attachments.length} ไฟล์ของห้อง ${d.roomNo || '-'} แล้ว`;
+    }
+
+    function loadContract(index) {
+        const item = getSavedContracts()[index]; if (!item) return;
+        ['roomNo','signDay','signMonth','signYear','tenantName','houseNo','moo','soi','road','subdistrict','district','province','phone','occupation','workplace','landlordName','rentFee','depositFee','waterRate'].forEach(k => { if (item[k] !== undefined) document.getElementById(k).value = item[k]; });
+        document.getElementById('agreeCheckbox').checked = Boolean(item.agreed); document.getElementById('printIdCardCheckbox').checked = item.printIdCard !== false;
+        document.getElementById('watermarkCheckbox').checked = item.watermarkEnabled !== false; document.getElementById('watermarkText').value = item.watermarkText || DEFAULT_WATERMARK_TEXT;
+        consentTimestamp = item.consentTimestamp || ''; attachments = normalizeContractAttachments(item); activeDocIndex = attachments.length ? 0 : -1;
+        switchTab('contract'); renderAttachmentList(); renderContract(); renderLiveIdCanvas();
+        attachments.forEach(doc => { if (doc.type !== 'application/pdf') loadDocImageAndBake(doc); });
+        loadSignatureFromDataUrl('tenant', item.tenantSigData || ''); loadSignatureFromDataUrl('landlord', item.landlordSigData || '');
+    }
+
+    function deleteContract(index) { if (!confirm('ลบข้อมูลผู้เช่าและใบสัญญารายการนี้หรือไม่?')) return; const list = getSavedContracts(); list.splice(index, 1); localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); renderTenantDirectory(); }
+
+    function renderTenantDirectory() {
+        const all = getSavedContracts(), badge = document.getElementById('tenantCountBadge'); if (badge) badge.innerText = String(all.length);
+        const allDocCounts = all.map(x => normalizeContractAttachments(x));
+        document.getElementById('statTenantTotal').innerText = `${all.length} / ${ALL_ROOMS.length} ห้อง`;
+        document.getElementById('statAgreedCount').innerText = `${all.filter(x => x.agreed).length} ราย`;
+        document.getElementById('statIdCount').innerText = `${allDocCounts.filter(d => d.length > 0).length} ราย`;
+        const q = (document.getElementById('tenantSearch')?.value || '').trim().toLowerCase(), filter = document.getElementById('tenantFilter')?.value || 'all';
+        const rows = getAllRoomsDisplayList(all).map(({ roomNo, item, index }) => ({ roomNo, item, index, docs: item ? normalizeContractAttachments(item) : [] }))
+            .filter(({ roomNo, item, docs }) => {
+                if (filter === 'occupied' && !item) return false; if (filter === 'vacant' && item) return false;
+                if (filter === 'agreed' && !item?.agreed) return false; if (filter === 'has-id' && !docs.length) return false;
+                if (filter === 'missing-id' && (!item || docs.length > 0)) return false;
+                return !(q && !`${roomNo || ''} ${item?.tenantName || ''} ${item?.phone || ''}`.toLowerCase().includes(q));
+            });
+        const tbody = document.getElementById('tenantDirectoryTbody');
+        if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;">ไม่พบห้องพักตามเงื่อนไขที่เลือก</td></tr>'; return; }
+        tbody.innerHTML = rows.map(({ roomNo, item, index, docs }) => {
+            if (!item) return `<tr><td><strong>${escapeHtml(roomNo)}</strong></td><td style="color:#64748b;">ว่าง</td><td>-</td><td>-</td><td class="right">-</td><td class="right">-</td><td class="center"><span class="pill pill-empty">ห้องว่าง</span></td><td class="center" style="white-space:nowrap;"><button type="button" class="btn-mini btn-mini-blue" data-action="new" data-room="${escapeHtml(roomNo)}">➕ ทำสัญญา</button></td></tr>`;
+            const dateStr = [item.signDay, item.signMonth, item.signYear].filter(Boolean).join(' ') || '-';
+            const docPills = Array.from(new Set(docs.map(d => d.category))).map(cat => `<span class="pill pill-info">${escapeHtml(cat)}</span>`).join('');
+            const agreePill = item.agreed ? '<span class="pill pill-ok">ยินยอมแล้ว</span>' : '<span class="pill pill-warn">ยังไม่ยินยอม</span>';
+            return `<tr><td><strong>${escapeHtml(roomNo)}</strong></td><td>${escapeHtml(item.tenantName || '-')}</td><td>${escapeHtml(item.phone || '-')}</td><td>${escapeHtml(dateStr)}</td><td class="right">${formatNum(item.rentFee)}</td><td class="right">${formatNum(item.depositFee)}</td><td class="center">${agreePill}${docPills}</td><td class="center" style="white-space:nowrap;"><button type="button" class="btn-mini btn-mini-blue" data-action="view" data-index="${index}">📄 ดูใบสัญญา</button><button type="button" class="btn-mini" data-action="del" data-index="${index}">ลบ</button></td></tr>`;
+        }).join('');
+    }
+
+    function bindListActions() {
+        document.getElementById('tenantDirectoryTbody').addEventListener('click', (e) => {
+            const newBtn = e.target.closest('button[data-action="new"][data-room]'); if (newBtn) { startNewContractForRoom(newBtn.dataset.room); return; }
+            const btn = e.target.closest('button[data-action][data-index]'); if (!btn) return;
+            const idx = Number(btn.dataset.index); if (!Number.isInteger(idx)) return;
+            if (btn.dataset.action === 'view') loadContract(idx); if (btn.dataset.action === 'del') deleteContract(idx);
+        });
+    }
+
+    function clearForm() {
+        ['signDay','signMonth','signYear','tenantName','houseNo','moo','soi','road','subdistrict','district','province','phone','occupation','workplace'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('rentFee').value = '2500'; document.getElementById('depositFee').value = '2000'; document.getElementById('waterRate').value = '20';
+        document.getElementById('agreeCheckbox').checked = false; document.getElementById('printIdCardCheckbox').checked = true;
+        document.getElementById('watermarkCheckbox').checked = true; document.getElementById('watermarkText').value = DEFAULT_WATERMARK_TEXT;
+        consentTimestamp = ''; attachments = []; activeDocIndex = -1; imgCacheMap.clear();
+        clearSignature('tenant'); clearSignature('landlord'); renderAttachmentList(); renderLiveIdCanvas(); renderContract();
+    }
+
+    async function exportContractImage() {
+        const d = getFormData(), msg = document.getElementById('statusMsg');
+        if (typeof html2canvas !== 'function') { msg.style.color = '#d93025'; msg.innerText = 'ไม่พบ html2canvas กรุณาใช้ปุ่ม พิมพ์ / บันทึก PDF'; return; }
+        msg.style.color = '#1d4ed8'; msg.innerText = 'กำลังสร้างรูปสัญญา...';
+        const idCardBox = document.getElementById('idCardBox'), prevDisplay = idCardBox.style.display;
+        if (!d.printIdCard) idCardBox.style.display = 'none';
+        try {
+            const canvas = await html2canvas(document.getElementById('contractPaper'), { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')), url = URL.createObjectURL(blob);
+            const fileName = `contract-diamond-home2-${(d.roomNo || 'room').replace(/[\\/:*?"<>|]/g, '-')}.png`;
+            const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+            let preview = document.getElementById('imgPreviewBox');
+            if (!preview) { preview = document.createElement('div'); preview.id = 'imgPreviewBox'; preview.style.cssText = 'margin-top:10px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;'; msg.insertAdjacentElement('afterend', preview); }
+            preview.innerHTML = `<div style="font-size:12px;color:#475569;margin-bottom:4px;">หากไม่ดาวน์โหลดอัตโนมัติ ให้คลิกขวา/กดค้างที่รูปเพื่อบันทึก</div><img src="${escapeHtml(url)}" style="width:100%;border-radius:6px;">`;
+            msg.style.color = '#0f9d58'; msg.innerText = `สร้างไฟล์ ${fileName} แล้ว`;
+        } catch (err) { msg.style.color = '#d93025'; msg.innerText = 'เซฟรูปไม่สำเร็จ: ' + err.message; }
+        finally { idCardBox.style.display = prevDisplay; }
+    }
+
+    const csvCell = (v, forceText = false) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; s = s.replace(/"/g, '""'); return forceText ? `="${s}"` : `"${s}"`; };
+
+    function exportContractsCSV() {
+        const list = getSavedContracts(); if (!list.length) { alert('ยังไม่มีสัญญาที่บันทึกไว้สำหรับส่งออก'); return; }
+        const headers = ['หอพัก','ห้อง','วันที่','เดือน','พ.ศ.','ผู้เช่า','บ้านเลขที่','หมู่','ซอย','ถนน','ตำบล','อำเภอ','จังหวัด','โทรศัพท์','อาชีพ','ที่ทำงาน','ผู้ให้เช่า','ค่าเช่า','เงินประกัน','ค่าน้ำ/หน่วย','เอกสารแนบ','ลายน้ำบัตร','ยินยอมตามกฎหมาย','เวลาที่ยินยอม'];
+        const rows = list.map(d => {
+            const docs = normalizeContractAttachments(d).map(x => `${x.category}:${x.name}`).join(' | ');
+            return [csvCell('Diamond Home 2'),csvCell(d.roomNo,true),csvCell(d.signDay,true),csvCell(d.signMonth),csvCell(d.signYear,true),csvCell(d.tenantName),csvCell(d.houseNo,true),csvCell(d.moo,true),csvCell(d.soi),csvCell(d.road),csvCell(d.subdistrict),csvCell(d.district),csvCell(d.province),csvCell(d.phone,true),csvCell(d.occupation),csvCell(d.workplace),csvCell(d.landlordName),d.rentFee,d.depositFee,d.waterRate,csvCell(docs||'ไม่มี'),csvCell(d.watermarkEnabled===false?'ปิด':(d.watermarkText||DEFAULT_WATERMARK_TEXT)),csvCell(d.agreed?'ยินยอมแล้ว':'ยังไม่ยินยอม'),csvCell(d.consentTimestamp||'')].join(',');
+        });
+        const blob = new Blob(['\uFEFF' + [headers.map(h => csvCell(h)).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'diamond-home2-contracts.csv'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    window.onload = function() {
+        applyEmbeddedLogo(); setupIdSignCanvas(); setupSignatureCanvas('tenantSigCanvas', 'tenant'); setupSignatureCanvas('landlordSigCanvas', 'landlord');
+        bindAttachmentListEvents(); bindListActions(); renderAttachmentList(); renderLiveIdCanvas(); renderContract(); renderTenantDirectory();
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    };
+</script>
+</body>
+</html>
